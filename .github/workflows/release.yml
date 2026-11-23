@@ -102,6 +102,18 @@ on:
         type: string
         default: macos-latest
 
+      upload_crashlytics_symbols:
+        required: false
+        type: boolean
+        default: false
+        description: "Upload the android-symbols artifact (push.yml crashlytics_symbols: true) to Firebase Crashlytics."
+
+      firebase_app_id:
+        required: false
+        type: string
+        default: ""
+        description: "Firebase Android app ID, e.g. 1:1234567890:android:abcdef."
+
       # ---- unused, kept so existing callers don't break ----
       # flutter_* are unused since this workflow stopped rebuilding the AAB;
       # the cloud/AWS/metadata inputs were never wired to any job.
@@ -173,6 +185,10 @@ on:
 
       # Esper
       ESPER_API_KEY:
+        required: false
+
+      # Crashlytics
+      FIREBASE_SERVICE_ACCOUNT:
         required: false
 
       # Unused. Kept for backward compatibility.
@@ -400,6 +416,37 @@ jobs:
           status: ${{ inputs.playstore_status }}
           inAppUpdatePriority: 2
           whatsNewDirectory: ${{ inputs.enable_whats_new && format('{0}/whatsnew', runner.temp) || '' }}
+
+  # =========================================================================
+  # UPLOAD CRASHLYTICS SYMBOLS (Android)
+  # =========================================================================
+  upload_crashlytics_symbols:
+    name: Upload Crashlytics symbols
+    if: ${{ inputs.upload_crashlytics_symbols }}
+    needs: create_release
+    runs-on: ${{ inputs.android_runner }}
+
+    steps:
+      - name: Download symbols
+        uses: actions/download-artifact@v4
+        with:
+          name: android-symbols
+          path: symbols
+
+      - name: Upload to Crashlytics
+        env:
+          APP_ID: ${{ inputs.firebase_app_id }}
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APP_ID" ] || [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::error::firebase_app_id input and FIREBASE_SERVICE_ACCOUNT secret are required"
+            exit 1
+          fi
+          printf "%s" "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          npx --yes firebase-tools@13.29.1 crashlytics:symbols:upload             --app="$APP_ID" symbols
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
 
   # =========================================================================
   # SIGN iOS (EXPORT IPA FROM ARCHIVE)

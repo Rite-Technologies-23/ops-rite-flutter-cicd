@@ -151,7 +151,9 @@ Each gate switches its stage between *blocking* and *report-only*.
 | `fail_on_formatting` | `true` | Formatting differences |
 | `fail_on_lint` | `true` | Analyzer errors/warnings |
 | `fail_on_security` | `true` | Semgrep ERRORs and leaked secrets |
-| `fail_on_vulnerabilities` | `false` | HIGH/CRITICAL dependency CVEs |
+| `fail_on_vulnerabilities` | `true` | HIGH/CRITICAL dependency CVEs (set `false` to report only) |
+| `run_integration_tests` | `false` | `flutter test integration_test` on an Android emulator |
+| `crashlytics_symbols` | `false` | Obfuscate the AAB and upload `build/symbols` as `android-symbols` |
 | `fail_on_dead_code` | `false` | Unused/missing dependencies, unused code |
 
 ### Secrets and outputs
@@ -219,7 +221,7 @@ permissions:
 
 jobs:
   ci:
-    uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/workflows/push.yml@main
+    uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/workflows/push.yml@v1
     with:
       flutter_version: "3.35.5"
       version_name: "1.2.0"
@@ -234,7 +236,7 @@ jobs:
       PIPELINE_TOKEN: ${{ secrets.PIPELINE_TOKEN }}
 
   cd:
-    uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/workflows/release.yml@main
+    uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/workflows/release.yml@v1
     if: startsWith(github.ref, 'refs/tags/')
     needs: [ci]
     with:
@@ -270,7 +272,15 @@ jobs:
 1. **Run it as-is.** Format, lint, security, tests and coverage gate from day one; CVEs and dead code report only. Set `fail_on_formatting: false` until a one-off `dart format .` lands.
 2. **Commit `pubspec.lock`** (recommended for apps) so Trivy can audit Dart dependencies.
 3. **Triage the dead-code report.** Add a `dart_dependency_validator.yaml` for false positives (e.g. `cupertino_icons`, `build_runner`), then set `fail_on_dead_code: true`.
-4. **Triage the CVE report**, then set `fail_on_vulnerabilities: true`.
+4. **CVEs now fail the build by default.** Set `fail_on_vulnerabilities: false` while triaging. Add this to the app repo so Dependabot opens fix PRs:
+   ```yaml
+   # .github/dependabot.yml
+   version: 2
+   updates:
+     - package-ecosystem: pub
+       directory: /
+       schedule: { interval: weekly }
+   ```
 5. **Tighten the analyzer**: `analyzer_fatal_infos: true`, and `strict-casts` / `strict-inference` in your own `analysis_options.yaml`.
 
 ---
@@ -291,3 +301,13 @@ The same file is used for the Google Play changelog (`en-US`) and the TestFlight
 ## 👨‍💻 Author
 
 **Rite Technologies - DevOps Competency**
+
+---
+
+## 🔖 Versioning (private repo)
+
+Callers use `@v1`. After merging, move the tag: `git tag -f v1 && git push -f origin v1`. In this repo's Settings → Actions → General → Access, allow repositories in the organization to use its workflows.
+
+## 🐞 Crashlytics symbols (optional, Android)
+
+CI: `crashlytics_symbols: true`. CD: `upload_crashlytics_symbols: true`, `firebase_app_id: 1:123:android:abc`, secret `FIREBASE_SERVICE_ACCOUNT` (service-account JSON).
