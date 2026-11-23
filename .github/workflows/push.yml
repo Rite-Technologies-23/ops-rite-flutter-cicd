@@ -257,7 +257,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Flutter
         uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/actions/setup-flutter@v1
@@ -341,7 +341,7 @@ jobs:
 
       - name: Upload lint & format reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: reports-lint-format
           path: build/reports/
@@ -359,7 +359,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0   # gitleaks scans history, not just the worktree
 
@@ -412,7 +412,7 @@ jobs:
       # -------------------------------------------------------------------
       - name: Set up Python
         if: ${{ inputs.run_security }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -511,7 +511,7 @@ jobs:
 
       - name: Upload security reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: reports-security
           path: |
@@ -534,7 +534,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Flutter
         uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/actions/setup-flutter@v1
@@ -573,7 +573,7 @@ jobs:
 
       - name: Upload dead-code reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: reports-dead-code
           path: build/reports/
@@ -594,7 +594,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Flutter
         uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/actions/setup-flutter@v1
@@ -678,7 +678,7 @@ jobs:
 
       - name: Upload test reports
         if: ${{ always() && steps.check_tests.outputs.tests_exist == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-reports
           path: |
@@ -698,7 +698,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Check for integration tests
         id: check
@@ -750,7 +750,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Flutter
         uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/actions/setup-flutter@v1
@@ -782,7 +782,7 @@ jobs:
 
       - name: Upload debug symbols
         if: ${{ inputs.crashlytics_symbols }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-symbols
           path: build/symbols
@@ -790,7 +790,7 @@ jobs:
           retention-days: 14
 
       - name: Upload Android outputs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-build
           path: |
@@ -808,7 +808,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Flutter
         uses: Rite-Technologies-23/ops-rite-flutter-cicd/.github/actions/setup-flutter@v1
@@ -830,7 +830,7 @@ jobs:
           test -d build/ios/archive/Runner.xcarchive
 
       - name: Upload iOS archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-archive-unsigned
           path: build/ios/archive
@@ -858,14 +858,14 @@ jobs:
       # Reports only -- the build artifacts are large and not needed here.
       - name: Download stage reports
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: reports-*
           path: reports
 
       - name: Download test reports
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: test-reports
           path: reports/test-reports

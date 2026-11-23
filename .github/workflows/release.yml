@@ -227,7 +227,7 @@ jobs:
       tag: ${{ steps.version_check.outputs.tag }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
@@ -278,7 +278,7 @@ jobs:
 
     steps:
       - name: Download unsigned Android artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: android-build
           path: release/android/unsigned
@@ -369,7 +369,7 @@ jobs:
           jarsigner -verify -certs "$OUT"
 
       - name: Upload signed Android artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-signed
           path: release/android/signed/*
@@ -385,10 +385,10 @@ jobs:
     runs-on: ${{ inputs.android_runner }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Download signed Android artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: android-signed
           path: release/android
@@ -428,7 +428,7 @@ jobs:
 
     steps:
       - name: Download symbols
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: android-symbols
           path: symbols
@@ -459,7 +459,7 @@ jobs:
 
     steps:
       - name: Download unsigned iOS archive
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ios-archive-unsigned
           path: release/ios
@@ -591,7 +591,7 @@ jobs:
           echo "embedded.mobileprovision found"
 
       - name: Upload signed IPA
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-ipa-signed
           path: ${{ runner.temp }}/export/*.ipa
@@ -607,17 +607,17 @@ jobs:
     runs-on: ${{ inputs.ios_runner }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Download signed IPA
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ios-ipa-signed
           path: release/ios
 
       # Pin Ruby (avoids /opt/homebrew Ruby/OpenSSL issues)
       - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1
         with:
           ruby-version: "3.2"
           bundler-cache: false
@@ -679,7 +679,7 @@ jobs:
 
     steps:
       - name: Download signed Android artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: android-signed
           path: release/android
@@ -728,7 +728,7 @@ jobs:
 
     steps:
       - name: Download signed iOS IPA
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ios-ipa-signed
           path: release/ios
@@ -784,14 +784,14 @@ jobs:
     steps:
       - name: Download signed Android artifacts
         if: ${{ needs.sign_android.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: android-signed
           path: dist
 
       - name: Download signed IPA
         if: ${{ needs.sign_ios.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ios-ipa-signed
           path: dist
