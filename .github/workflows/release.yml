@@ -114,6 +114,12 @@ on:
         default: ""
         description: "Firebase Android app ID, e.g. 1:1234567890:android:abcdef."
 
+      google_service_info_plist:
+        required: false
+        type: string
+        default: ""
+        description: "Path to GoogleService-Info.plist for the iOS dSYM upload. Empty = search the caller repo."
+
       # ---- unused, kept so existing callers don't break ----
       # flutter_* are unused since this workflow stopped rebuilding the AAB;
       # the cloud/AWS/metadata inputs were never wired to any job.
@@ -447,6 +453,51 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
           npx --yes firebase-tools@13.29.1 crashlytics:symbols:upload             --app="$APP_ID" symbols
           rm -f "$RUNNER_TEMP/firebase-sa.json"
+
+  # =========================================================================
+  # UPLOAD CRASHLYTICS dSYMs (iOS)
+  # =========================================================================
+  upload_crashlytics_dsyms:
+    name: Upload dSYMs to Crashlytics
+    if: ${{ inputs.upload_crashlytics_symbols }}
+    needs: create_release
+    runs-on: ${{ inputs.ios_runner }}
+    env:
+      FIREBASE_IOS_SDK_VERSION: "13.2.0"
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Download unsigned iOS archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ios-archive-unsigned
+          path: archive
+
+      - name: Upload dSYMs
+        env:
+          GSP: ${{ inputs.google_service_info_plist }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$GSP" ]; then
+            GSP=$(find . -name GoogleService-Info.plist -not -path './archive/*' | head -n 1)
+          fi
+          if [ -z "$GSP" ] || [ ! -f "$GSP" ]; then
+            echo "::warning::dSYM upload skipped: GoogleService-Info.plist not found."
+            exit 0
+          fi
+
+          DSYMS=$(find archive -type d -path '*.xcarchive/dSYMs' | head -n 1)
+          if [ -z "$DSYMS" ] || [ -z "$(ls -A "$DSYMS" 2>/dev/null)" ]; then
+            echo "::warning::dSYM upload skipped: no dSYMs in the archive."
+            exit 0
+          fi
+
+          curl -sSfLo "$RUNNER_TEMP/upload-symbols" \
+            "https://raw.githubusercontent.com/firebase/firebase-ios-sdk/${FIREBASE_IOS_SDK_VERSION}/Crashlytics/upload-symbols"
+          chmod +x "$RUNNER_TEMP/upload-symbols"
+          "$RUNNER_TEMP/upload-symbols" -gsp "$GSP" -p ios "$DSYMS"
 
   # =========================================================================
   # SIGN iOS (EXPORT IPA FROM ARCHIVE)

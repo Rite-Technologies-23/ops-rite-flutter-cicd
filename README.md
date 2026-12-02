@@ -308,6 +308,9 @@ The same file is used for the Google Play changelog (`en-US`) and the TestFlight
 
 Callers use `@v1`. After merging, move the tag: `git tag -f v1 && git push -f origin v1`. In this repo's Settings → Actions → General → Access, allow repositories in the organization to use its workflows.
 
-## 🐞 Crashlytics symbols (optional, Android)
+## 🐞 Crashlytics symbols (optional)
 
-CI: `crashlytics_symbols: true`. CD: `upload_crashlytics_symbols: true`, `firebase_app_id: 1:123:android:abc`, secret `FIREBASE_SERVICE_ACCOUNT` (service-account JSON).
+CI: `crashlytics_symbols: true`. CD: `upload_crashlytics_symbols: true`.
+
+- **Android:** `firebase_app_id: 1:123:android:abc`, secret `FIREBASE_SERVICE_ACCOUNT` (service-account JSON).
+- **iOS dSYMs:** uploaded from the `ios-archive-unsigned` artifact with Firebase's `upload-symbols`, using the app's `GoogleService-Info.plist` (found in the caller repo, or set `google_service_info_plist`). No secret needed. Requires `build_ios: true` in CI; skipped with a warning if the plist or dSYMs are missing.
